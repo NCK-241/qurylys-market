@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Құрылыс пен жөндеуге арналған материалдар каталогы және материалдар калькуляторы.">
+<title>Тауарлар каталогы — Qurylys Market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="city.js" defer></script>
+<script src="catalog.js" defer></script>
+<script src="shop.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="top"><div class="wrap"><label class="city-control">Қала <select id="city" aria-label="Қала"></select></label><span>Оқу жобасы · Демо дүкен</span></div></div>
+  <div class="wrap toolbar">
+    <a href="index.html" class="brand"><span class="logo">▨</span><span>QURYLYS <b>MARKET</b><small>Құрылыс материалдары</small></span></a>
+    <form id="search-form" role="search"><input id="search" type="search" placeholder="Цемент, гипсокартон, бояу…" aria-label="Тауар іздеу"><button>Іздеу</button></form>
+    <a class="button quiet" href="account.html">Аккаунт</a>
+    <button id="view-cart" class="dark" type="button">Себет <span id="cart-count">0</span></button>
+  </div>
+  <nav class="wrap" aria-label="Басты мәзір"><a href="catalog.html" aria-current="page">Каталог</a><a href="calculator.html">Калькулятор</a><a href="delivery.html">Жеткізу және алып кету</a></nav>
+</header>
+<main class="wrap">
+  <section id="catalog">
+    <div class="section-head"><div><h1 class="page-heading">Тауарлар каталогы</h1></div></div>
+    <div class="catalog-layout">
+      <aside class="surface catalog-filters" aria-labelledby="filter-title">
+        <div class="filter-heading"><h2 id="filter-title">Сүзгілер</h2><button id="reset-filters" type="button" class="quiet">Тазарту</button></div>
+        <label>Санат<select id="category"></select></label>
+        <fieldset><legend>Баға, ₸</legend><div class="price-fields">
+          <label>Бастап<input id="price-min" type="number" min="0" step="1" placeholder="0"></label>
+          <label>Дейін<input id="price-max" type="number" min="0" step="1" placeholder="Кез келген"></label>
+        </div></fieldset>
+        <label class="check-filter"><input type="checkbox" id="stock"> Қоймада бар</label>
+      </aside>
+      <div class="catalog-results">
+        <div class="filters"><span id="result-count" role="status"></span><label>Сұрыптау <select id="sort"><option value="featured">Ұсынылған</option><option value="low">Баға өсуімен</option><option value="high">Баға кемуімен</option></select></label></div>
+        <div id="products" class="products"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><strong>QURYLYS MARKET</strong><span>Құрылыс материалдарының интернет-дүкені</span></div></footer>
+<dialog id="panel" aria-labelledby="panel-title">
+  <div class="panel-header"><h2 id="panel-title"></h2><form method="dialog"><button class="quiet" aria-label="Жабу">✕</button></form></div>
+  <div id="panel-body"></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

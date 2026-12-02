@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Құрылыс пен жөндеуге арналған материалдар каталогы және материалдар калькуляторы.">
+<title>Жеткізу және алып кету — Qurylys Market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="city.js" defer></script>
+<script src="catalog.js" defer></script>
+<script src="shop.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="top"><div class="wrap"><label class="city-control">Қала <select id="city" aria-label="Қала"></select></label><span>Оқу жобасы · Демо дүкен</span></div></div>
+  <div class="wrap toolbar">
+    <a href="index.html" class="brand"><span class="logo">▨</span><span>QURYLYS <b>MARKET</b><small>Құрылыс материалдары</small></span></a>
+    <form id="search-form" role="search"><input id="search" type="search" placeholder="Цемент, гипсокартон, бояу…" aria-label="Тауар іздеу"><button>Іздеу</button></form>
+    <a class="button quiet" href="account.html">Аккаунт</a>
+    <button id="view-cart" class="dark" type="button">Себет <span id="cart-count">0</span></button>
+  </div>
+  <nav class="wrap" aria-label="Басты мәзір"><a href="catalog.html">Каталог</a><a href="calculator.html">Калькулятор</a><a href="delivery.html" aria-current="page">Жеткізу және алып кету</a></nav>
+</header>
+<main class="wrap">
+  <section id="delivery"><div class="section-head"><h1 class="page-heading">Жеткізу және алып кету</h1></div><p class="delivery-city">Таңдалған қала: <strong data-current-city></strong></p><div class="services">
+    <article><h3>Қала ішінде жеткізу</h3><p>Жеткізу құны тапсырыстың жалпы салмағына байланысты есептеледі. Рәсімдеу кезінде қала мен мекенжайды көрсетіңіз.</p></article>
+    <article><h3>Қоймадан алып кету</h3><p>Себетте «Өзім алып кетемін» нұсқасын таңдаңыз. Алып кету құны — 0 ₸.</p></article>
+  </div><table class="delivery-table"><caption>Қала ішіндегі демо жеткізу тарифтері</caption>
+  <thead><tr><th scope="col">Тапсырыс салмағы</th><th scope="col">Жеткізу құны</th></tr></thead>
+  <tbody><tr><td>100 кг дейін</td><td>2 500 ₸</td></tr><tr><td>100 кг-нан жоғары, 500 кг дейін</td><td>5 000 ₸</td></tr><tr><td>500 кг-нан жоғары</td><td>9 000 ₸</td></tr></tbody></table>
+  <a class="button orange" href="catalog.html">Каталогты ашу</a></section>
+</main>
+<footer><div class="wrap"><strong>QURYLYS MARKET</strong><span>Құрылыс материалдарының интернет-дүкені</span></div></footer>
+<dialog id="panel" aria-labelledby="panel-title">
+  <div class="panel-header"><h2 id="panel-title"></h2><form method="dialog"><button class="quiet" aria-label="Жабу">✕</button></form></div>
+  <div id="panel-body"></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

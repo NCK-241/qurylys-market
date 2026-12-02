@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Құрылыс пен жөндеуге арналған материалдар каталогы және материалдар калькуляторы.">
+<title>Qurylys Market — Құрылыс материалдарының интернет-дүкені</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="city.js" defer></script>
+<script src="catalog.js" defer></script>
+<script src="shop.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="top"><div class="wrap"><label class="city-control">Қала <select id="city" aria-label="Қала"></select></label><span>Оқу жобасы · Демо дүкен</span></div></div>
+  <div class="wrap toolbar">
+    <a href="index.html" class="brand"><span class="logo">▨</span><span>QURYLYS <b>MARKET</b><small>Құрылыс материалдары</small></span></a>
+    <form id="search-form" role="search"><input id="search" type="search" placeholder="Цемент, гипсокартон, бояу…" aria-label="Тауар іздеу"><button>Іздеу</button></form>
+    <a class="button quiet" href="account.html">Аккаунт</a>
+    <button id="view-cart" class="dark" type="button">Себет <span id="cart-count">0</span></button>
+  </div>
+  <nav class="wrap" aria-label="Басты мәзір"><a href="catalog.html">Каталог</a><a href="calculator.html">Калькулятор</a><a href="delivery.html">Жеткізу және алып кету</a></nav>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-content">
+      <p class="eyebrow"><span></span> ҚҰРЫЛЫС ПЕН ЖӨНДЕУГЕ АРНАЛҒАН</p>
+      <h1>Құрылыс осы<br>жерден басталады</h1>
+      <p>Іргетастан әрлеуге дейін. Материалды таңдаңыз, мөлшерін есептеңіз, тапсырыс беріңіз.</p>
+      <div class="hero-actions"><a class="button orange" href="catalog.html">Каталогты ашу</a><a class="button outline" href="calculator.html">Материалды есептеу</a></div>
+    </div>
+  </section>
+  <section class="services home-links" aria-label="Дүкен бөлімдері">
+    <article><h2>Каталог</h2><p>Құрылыс материалдарын санат, баға және қоймадағы қалдық бойынша табыңыз.</p><a href="catalog.html">Тауарларды көру</a></article>
+    <article><h2>Жеткізу және алып кету</h2><p>Тарифтерді қарап, тапсырысты алу тәсілін таңдаңыз.</p><a href="delivery.html">Жеткізу шарттары</a></article>
+  </section>
+</main>
+<footer><div class="wrap"><strong>QURYLYS MARKET</strong><span>Құрылыс материалдарының интернет-дүкені</span></div></footer>
+<dialog id="panel" aria-labelledby="panel-title">
+  <div class="panel-header"><h2 id="panel-title"></h2><form method="dialog"><button class="quiet" aria-label="Жабу">✕</button></form></div>
+  <div id="panel-body"></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

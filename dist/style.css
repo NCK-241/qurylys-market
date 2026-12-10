@@ -48,3 +48,5 @@ dialog{width:min(560px,calc(100% - 24px));max-height:90dvh;overflow:auto;border:
 .admin-insights p{margin-bottom:6px}
 .admin-section{margin-block:22px}
 .promo-entry{display:grid;gap:5px}
+
+.comparison-scroll{overflow-x:auto}.comparison-table{width:100%;border-collapse:collapse;background:#fff}.comparison-table th,.comparison-table td{border:1px solid var(--line);padding:12px;text-align:left;min-width:120px}.comparison-table button{margin-top:8px}

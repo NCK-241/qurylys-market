@@ -72,6 +72,31 @@ function renderCatalog() {
   $('#products').innerHTML = productCards(found) || '<p class="surface catalog-empty">Тауар табылмады. Сүзгілерді өзгертіп көріңіз.</p>';
 }
 
+function renderComparison() {
+  const ids = read('qmarket-comparison-v1', []);
+  const selected = ids.map(id => byId.get(id)).filter(Boolean).slice(0, 3);
+  for (const counter of document.querySelectorAll('[data-compare-count]')) {
+    counter.textContent = selected.length ? '(' + selected.length + '/3)' : '';
+  }
+  const page = $('#compare-page');
+  if (!page) return;
+  if (!selected.length) {
+    page.innerHTML = '<p>Каталогта «Салыстыру» батырмасын басып, үш тауарға дейін таңдаңыз.</p>';
+    return;
+  }
+  const fields = [
+    ['Бағасы', p => money(p.price) + ' / ' + p.unit],
+    ['Сипаттамасы', p => p.spec],
+    ['Қоймада', p => p.stock + ' ' + p.unit],
+    ['Салмағы', p => p.weight + ' кг'],
+    ['Қамту ауданы', p => p.coverage ? p.coverage + ' м²' : '—']
+  ];
+  page.innerHTML = `<div class="comparison-scroll"><table class="comparison-table">
+    <thead><tr><th scope="col">Сипаттама</th>${selected.map(p => `<th scope="col"><a href="${productUrl(p)}">${escapeText(p.name)}</a><br><button type="button" class="quiet" data-compare="${p.id}" aria-label="${escapeText(p.name)} — тізімнен алып тастау">Алып тастау</button></th>`).join('')}</tr></thead>
+    <tbody>${fields.map(([label, value]) => `<tr><th scope="row">${label}</th>${selected.map(p => `<td>${escapeText(value(p))}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>`;
+}
+
 function toast(message) {
   $('#toast').textContent = message;
   clearTimeout(timer);
@@ -319,6 +344,7 @@ async function api(path, options = {}) {
 function initialize() {
   loadCart();
   updateCartCount();
+  renderComparison();
   const parameters = new URLSearchParams(location.search);
   if ($('#products')) {
     groups.forEach((name, index) => $('#category').add(new Option(name, index)));
@@ -364,7 +390,7 @@ async function saveSaved(kind, data) {
 async function syncSaved() {
   if (!account) return;
   for (const kind of ['favorites','projects']) {
-    try { const server=await api('/api/saved/'+kind); if(kind==='favorites') write('qmarket-favorites-v1',server); else {const comparison=server.find(project=>project.id==='compare');if(comparison)write('qmarket-comparison-v1',Object.keys(comparison.items).map(Number));} }
+    try { const server=await api('/api/saved/'+kind); if(kind==='favorites') write('qmarket-favorites-v1',server); else {const comparison=server.find(project=>project.id==='compare');if(comparison && localStorage.getItem('qmarket-comparison-v1') === null)write('qmarket-comparison-v1',Object.keys(comparison.items).map(Number));} }
     catch { /* Comparison state remains available in this browser. */ }
   }
 }
@@ -388,7 +414,7 @@ document.addEventListener('click', event => {
   if(data.compare){
     const cmp=new Set(read('qmarket-comparison-v1',[])),id=Number(data.compare);
     if(cmp.has(id))cmp.delete(id);else if(cmp.size<3)cmp.add(id);else{toast('Үш тауарға дейін салыстыруға болады.');return;}
-    write('qmarket-comparison-v1',[...cmp]);saveSaved('comparison',[...cmp]).catch(error=>toast(error.message));if($('#products'))renderCatalog();if($('#product-page'))renderProduct();
+    write('qmarket-comparison-v1',[...cmp]);renderComparison();if($('#products'))renderCatalog();if($('#product-page'))renderProduct();
     toast('Салыстыру тізімі жаңартылды.');
   }
   if(data.applyPromo){

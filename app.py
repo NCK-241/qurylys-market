@@ -203,6 +203,8 @@ def related_products(product_id: int):
 
 @app.post("/api/register", status_code=201)
 def register(form: Register, request: Request, response: Response):
+    if os.environ.get("QURYLYS_PUBLIC_SHOWCASE") == "1":
+        raise HTTPException(403, "Бұл оқу витринасында жеке тіркелу жабық. Демо-аккаунтты пайдаланыңыз.")
     email, name = form.email.strip().lower(), form.name.strip()
     if len(name) < 2 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
         raise HTTPException(422, "Аты мен электрондық поштаңызды тексеріңіз.")
@@ -269,6 +271,8 @@ def orders(request: Request):
 @app.post("/api/orders", status_code=201)
 def place_order(form: Order, request: Request):
     customer, phone, address, city = form.customer.strip(), form.phone.strip(), form.address.strip(), form.city.strip()
+    if os.environ.get("QURYLYS_PUBLIC_SHOWCASE") == "1":
+        customer, phone, city, address = "Үлгі алушы", "+7 000 000 00 00", "Үлгі қала", "Оқу көшесі, 1"
     if len(customer) < 2 or not re.fullmatch(r"\+?[0-9() -]+", phone) or not 10 <= len(re.sub(r"\D", "", phone)) <= 15:
         raise HTTPException(422, "Аты мен телефон нөмірін тексеріңіз.")
     if len(city) < 2:
@@ -338,6 +342,16 @@ def save_product(form: ProductUpdate, request: Request, product_id: int | None =
         connection.execute("INSERT OR REPLACE INTO products VALUES(?,?)", (product_id, json.dumps(item)))
         return item
 
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok", "public_demo": os.environ.get("QURYLYS_PUBLIC_SHOWCASE") == "1"}
+
+@app.get("/demo-info.js", include_in_schema=False)
+def demo_information():
+    enabled = os.environ.get("QURYLYS_PUBLIC_SHOWCASE") == "1"
+    payload = ({"admin": "demo-admin@qurylys.example", "buyer": "demo-buyer@qurylys.example", "password": "QurylysShowcase26!"} if enabled else None)
+    return Response("window.QM_SHOWCASE = " + json.dumps(payload) + ";", media_type="application/javascript", headers={"Cache-Control": "no-store"})
 
 features.install(app, db, user_for)
 

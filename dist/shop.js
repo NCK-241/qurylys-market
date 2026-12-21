@@ -48,7 +48,7 @@ function productCards(list) {
   return list.map(product=>`<article class="product"><a href="${productUrl(product)}">${photo(product)}</a><div class="product-content">
     <span class="stock ${product.stock?'':'unavailable'}">${product.stock?'Қоймада бар':'Қоймада жоқ'}</span>
     <a class="name" href="${productUrl(product)}">${escapeText(product.name)}</a><span class="item-meta">${escapeText(product.spec)}</span>
-    <div class="product-extras"><button class="quiet" data-favorite="${product.id}" aria-pressed="${favorites.has(product.id)}">${favorites.has(product.id)?'♥':'♡'} Таңдаулы</button><button class="quiet" data-compare="${product.id}" aria-pressed="${comparison.has(product.id)}">${comparison.has(product.id)?'✓':'+'} Салыстыру</button></div>
+    <div class="product-extras"><button class="quiet" data-favorite="${product.id}" aria-pressed="${favorites.has(product.id)}">${favorites.has(product.id)?'♥':'♡'} Таңдаулы</button><button class="quiet" data-compare="${product.id}" aria-pressed="${comparison.has(product.id)}">${comparison.has(product.id)?'✓':'+'} Салыстыру</button>${comparison.has(product.id)?'<a class="button quiet" data-open-compare href="compare.html">Салыстыруды ашу →</a>':''}</div>
     <div class="buy"><span class="price">${money(product.price)}</span><button class="orange" data-add="${product.id}" ${product.stock?'':'disabled'}>Себетке</button></div></div></article>`).join('');
 }
 
@@ -142,7 +142,7 @@ function renderProduct() {
   api('/api/related/'+product.id).then(items=>{if(!items.length)return;const section=document.createElement('section');section.className='related-products';const heading=document.createElement('h2');heading.textContent='Бірге алуға болады';section.append(heading);const grid=document.createElement('div');grid.className='products';grid.innerHTML=productCards(items);section.append(grid);extras.append(section);}).catch(()=>{});
   const favorite=read('qmarket-favorites-v1',[]).includes(product.id);
   const compare=read('qmarket-comparison-v1',[]).includes(product.id);
-  extras.insertAdjacentHTML('beforeend', `<div class="product-extras"><button class="quiet" data-favorite="${product.id}" aria-pressed="${favorite}">${favorite?'♥':'♡'} Таңдаулы</button><button class="quiet" data-compare="${product.id}" aria-pressed="${compare}">${compare?'✓':'+'} Салыстыру</button></div><section class="reviews" id="reviews"><h2>Пікірлер</h2><div data-reviews></div><form data-review><label>Баға<select name="rating"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></label><label>Пікір<textarea name="body" minlength="3" maxlength="1500" required></textarea></label><button class="orange">Пікір жіберу</button></form></section>`);
+  extras.insertAdjacentHTML('beforeend', `<div class="product-extras"><button class="quiet" data-favorite="${product.id}" aria-pressed="${favorite}">${favorite?'♥':'♡'} Таңдаулы</button><button class="quiet" data-compare="${product.id}" aria-pressed="${compare}">${compare?'✓':'+'} Салыстыру</button>${compare?'<a class="button quiet" data-open-compare href="compare.html">Салыстыруды ашу →</a>':''}</div><section class="reviews" id="reviews"><h2>Пікірлер</h2><div data-reviews></div><form data-review><label>Баға<select name="rating"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></label><label>Пікір<textarea name="body" minlength="3" maxlength="1500" required></textarea></label><button class="orange">Пікір жіберу</button></form></section>`);
   api('/api/related/'+product.id).then(items=>{if(!items.length)return;const box=document.createElement('section');box.className='related-products';box.append(Object.assign(document.createElement('h2'),{textContent:'Қажет болуы мүмкін'}));for(const item of items){const a=document.createElement('a');a.href=productUrl(item);a.textContent=item.name+' · '+money(item.price);box.append(a);}extras.append(box);}).catch(()=>{});
   api('/api/reviews/'+product.id).then(rows=>{const target=extras.querySelector('[data-reviews]');for(const row of rows){const card=document.createElement('article');card.className='surface';card.textContent=row.name+' · '+row.rating+'/5 · '+row.body;target.append(card);}if(!rows.length)target.textContent='Жарияланған пікір әзірге жоқ.';}).catch(()=>{});
   extras.querySelector('[data-review]').addEventListener('submit',async event=>{event.preventDefault();try{const fields=new FormData(event.currentTarget);await api('/api/reviews',{method:'POST',body:JSON.stringify({product_id:product.id,rating:Number(fields.get('rating')),body:fields.get('body')})});toast('Пікір модерацияға жіберілді.');}catch(error){toast(error.message);}});
@@ -196,11 +196,11 @@ function checkout() {
   }
   show('Тапсырысты рәсімдеу', `<form id="checkout">
     <p>Тапсырысты рәсімдеу</p>
-    <label>Аты<input name="customer" required maxlength="60" placeholder="Сынақ сатып алушысы"></label>
+    <label>Аты<input name="customer" ${window.QM_SHOWCASE ? 'readonly value="Үлгі алушы"' : ''} required maxlength="60" placeholder="Сынақ сатып алушысы"></label>
     <label>Қала<select name="city"></select></label>
-    <label>Телефон<input name="phone" type="tel" required minlength="10" maxlength="20" placeholder="+7 700 000 00 00"></label>
+    <label>Телефон<input name="phone" ${window.QM_SHOWCASE ? 'readonly value="+7 000 000 00 00"' : ''} type="tel" required minlength="10" maxlength="20" placeholder="+7 700 000 00 00"></label>
     <label>Алу тәсілі<select name="method"><option value="pickup">Өзім алып кетемін</option><option value="delivery">Қала ішінде жеткізу</option></select></label>
-    <label id="address-label" hidden>Жеткізу мекенжайы<input name="address" maxlength="180" disabled></label>
+    <label id="address-label" hidden>Жеткізу мекенжайы<input name="address" ${window.QM_SHOWCASE ? 'readonly value="Оқу көшесі, 1"' : ''} maxlength="180" disabled></label>
     <label>Промокод<input name="promo_code" maxlength="30"></label>
     <div class="cart-total"><span id="shipping-label">Алып кету · 0 ₸</span><strong id="checkout-total">${money(subtotal)}</strong></div>
     <p id="discount-preview" role="status"></p>

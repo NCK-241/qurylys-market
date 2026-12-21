@@ -99,7 +99,13 @@ function authForm(register = false) {
     if (returnToCheckout) location.href = 'index.html?checkout=1';
     else await renderWorkspace(user);
   });
-  if (!adminView) form.append(button(register ? 'Кіру' : 'Тіркелу', () => authForm(!register)));
+  if (window.QM_SHOWCASE) {
+    const sample = window.QM_SHOWCASE, email = adminView ? sample.admin : sample.buyer;
+    form.append(node('p', email + ' · ' + sample.password));
+    form.append(button(adminView ? 'Демо-әкімші' : 'Демо-сатып алушы', () => {
+      form.elements.email.value = email; form.elements.password.value = sample.password; form.requestSubmit();
+    }));
+  } else if (!adminView) form.append(button(register ? 'Кіру' : 'Тіркелу', () => authForm(!register)));
   const layout = node('div', undefined, 'account-login');
   layout.append(welcome, form);
   workspace.replaceChildren(layout);

@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: qurylys-market-demonstration
+    runtime: python
+    plan: free
+    region: frankfurt
+    branch: jarvis/render-qurylys-demo
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m uvicorn showcase:app --host 0.0.0.0 --port $PORT
+    autoDeployTrigger: "off"
+    healthCheckPath: /health

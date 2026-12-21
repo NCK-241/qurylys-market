@@ -161,6 +161,13 @@ class StatusUpdate(BaseModel):
     status: Literal["new", "confirmed", "ready", "completed", "cancelled"]
 
 
+_PUBLIC_SHOWCASE_IDENTITIES = frozenset(("demo-admin@qurylys.example", "demo-buyer@qurylys.example"))
+
+
+def public_demo_blocked(email):
+    return os.environ.get("QURYLYS_PRIVATE_ACCOUNTS") == "1" and email in _PUBLIC_SHOWCASE_IDENTITIES
+
+
 def user_for(connection, request, admin=False):
     token = request.cookies.get("qm_session")
     user = None
@@ -168,6 +175,8 @@ def user_for(connection, request, admin=False):
         key = hashlib.sha256(token.encode()).hexdigest()
         user = connection.execute("""SELECT users.id,email,name,role FROM users JOIN sessions
             ON users.id=sessions.user_id WHERE sessions.hash=? AND expires>?""", (key, int(time.time()))).fetchone()
+    if user is not None and public_demo_blocked(user["email"]):
+        user = None
     if not user:
         raise HTTPException(401, "Аккаунтқа кіріңіз.")
     if admin and user["role"] != "admin":
@@ -222,6 +231,8 @@ def register(form: Register, request: Request, response: Response):
 def login(form: Login, request: Request, response: Response):
     with db() as connection:
         row = connection.execute("SELECT * FROM users WHERE email=?", (form.email.strip().lower(),)).fetchone()
+        if row is not None and public_demo_blocked(row["email"]):
+            row = None
         stored = row["password"] if row else ("0" * 32 + ":" + "0" * 128)
         calculated = password_hash(form.password, stored.split(":")[0])
         if not hmac.compare_digest(stored, calculated) or row is None:
@@ -349,7 +360,7 @@ def health_check():
 
 @app.get("/demo-info.js", include_in_schema=False)
 def demo_information():
-    enabled = os.environ.get("QURYLYS_PUBLIC_SHOWCASE") == "1"
+    enabled = os.environ.get("QURYLYS_PUBLIC_SHOWCASE") == "1" and os.environ.get("QURYLYS_PRIVATE_ACCOUNTS") != "1"
     payload = ({"admin": "demo-admin@qurylys.example", "buyer": "demo-buyer@qurylys.example", "password": "QurylysShowcase26!"} if enabled else None)
     return Response("window.QM_SHOWCASE = " + json.dumps(payload) + ";", media_type="application/javascript", headers={"Cache-Control": "no-store"})
 
